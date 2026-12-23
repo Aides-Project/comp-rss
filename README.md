@@ -21,3 +21,11 @@ node "$AIDES_COMPONENT_CLI" verify dist/*.zip dist/*.sha256
 ~~~
 
 The shared workflows use the same pinned revision. Before a release, verify the revision supports this host contract and the approved publisher accepts the archive. An independent fork needs its own grants.
+
+## Refresh and retention
+
+Choose **timeline** for a manual refresh. An empty search refreshes the in-memory snapshot. A search filters the returned feed on the host without sending your query to the publisher. A separate **refresh** rule can update the feed in the background. Set the same source URL as the resource, approve the network, schedule, time zone and budget for this rule only. Do not attach a model. Run an existing rule now through its host control. An ETag allows a conditional GET. A 304 preserves entries. A 429 or 503 delays the next attempt. A failed refresh can leave a stale snapshot. Only authorized rule snapshots survive host restarts.
+
+Use a dedicated **reading** dataset for each subscription. Enable read access for article marks and settings. Grant management only to edit them. The dataset stores the URL, group, retention preference, source-scoped article IDs, read and favorite flags. It contains no titles or bodies. Editing requires the current dataset revision and the current record version for an existing row. Reload after a conflict. Inspect the receipt and read back the row before retrying any uncertain edit.
+
+Aides keeps the dataset when a binding or installation is removed. Retained marks grant no feed access. Reuse them by deliberately granting the same dataset to the same feed in the same Area. Use the host dataset export for a backup. Version 1 is the initial schema, with no migration. A future schema change requires a verified copy and a tested rollback. Leave incompatible older versions read-only.

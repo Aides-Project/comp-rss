@@ -198,5 +198,379 @@
       "contentPreview": {}
     },
     "expect": "deny"
-  }
+  },
+  {
+    "connector": "rss",
+    "operation": "feeds",
+    "caller": "view",
+    "input": {"filter":{"source":"https://origin.test/feed"},"limit":1},
+    "output": {
+      "revision": 1,
+      "items": [
+        {
+          "id": "da3e93b9-1660-4aa0-9f39-77d0009c8d53",
+          "source": "https://origin.test/feed",
+          "group": "Science",
+          "retain": true,
+          "version": 1
+        }
+      ],
+      "total": 1,
+      "partial": false
+    },
+    "expect": "accept"
+  },
+  {
+    "connector": "rss",
+    "operation": "save-feed",
+    "caller": "view",
+    "input": {
+      "revision": 0,
+      "records": [
+        {
+          "id": "da3e93b9-1660-4aa0-9f39-77d0009c8d53",
+          "source": "https://origin.test/feed",
+          "group": "Science",
+          "retain": true
+        }
+      ]
+    },
+    "output": {"revision":1,"changed":1},
+    "expect": "accept"
+  },
+  {
+    "connector": "rss",
+    "operation": "save-feed",
+    "caller": "view",
+    "input": {
+      "revision": 1,
+      "records": [
+        {
+          "id": "da3e93b9-1660-4aa0-9f39-77d0009c8d53",
+          "source": "https://origin.test/feed",
+          "group": "Science",
+          "retain": true,
+          "version": 1
+        }
+      ]
+    },
+    "output": {"revision":1,"changed":0},
+    "expect": "accept"
+  },
+  {
+    "connector": "rss",
+    "operation": "delete-feed",
+    "caller": "view",
+    "input": {"revision":1,"id":"da3e93b9-1660-4aa0-9f39-77d0009c8d53","version":1},
+    "output": {"revision":2,"changed":1},
+    "expect": "accept"
+  },
+  {
+    "connector": "rss",
+    "operation": "feeds",
+    "caller": "agent",
+    "input": {"filter":{"source":"https://origin.test/feed"},"limit":1},
+    "expect": "deny"
+  },
+  {"connector":"rss","operation":"feeds","caller":"view","input":{"limit":1},"expect":"deny"},
+  {
+    "connector": "rss",
+    "operation": "save-feed",
+    "caller": "view",
+    "input": {
+      "records": [
+        {
+          "id": "da3e93b9-1660-4aa0-9f39-77d0009c8d53",
+          "source": "https://origin.test/feed",
+          "group": "Science",
+          "retain": true
+        }
+      ]
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "rss",
+    "operation": "save-feed",
+    "caller": "view",
+    "input": {
+      "revision": 1,
+      "records": [
+        {
+          "id": "da3e93b9-1660-4aa0-9f39-77d0009c8d53",
+          "source": "https://origin.test/feed",
+          "group": "Science",
+          "retain": true,
+          "text": "private"
+        }
+      ]
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "rss",
+    "operation": "save-feed",
+    "caller": "widget",
+    "input": {
+      "revision": 1,
+      "records": [
+        {
+          "id": "da3e93b9-1660-4aa0-9f39-77d0009c8d53",
+          "source": "https://origin.test/feed",
+          "group": "Science",
+          "retain": true
+        }
+      ]
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "rss",
+    "operation": "delete-feed",
+    "caller": "view",
+    "input": {"revision":1,"id":"da3e93b9-1660-4aa0-9f39-77d0009c8d53"},
+    "expect": "deny"
+  },
+  {
+    "connector": "rss",
+    "operation": "delete-feed",
+    "caller": "automation",
+    "input": {"revision":1,"id":"da3e93b9-1660-4aa0-9f39-77d0009c8d53","version":1},
+    "expect": "deny"
+  },
+  {
+    "connector": "rss",
+    "operation": "marks",
+    "caller": "view",
+    "input": {"filter":{"source":"https://origin.test/feed"},"limit":1},
+    "output": {
+      "revision": 1,
+      "items": [
+        {
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "source": "https://origin.test/feed",
+          "read": false,
+          "favorite": true,
+          "version": 1
+        }
+      ],
+      "total": 1,
+      "partial": false
+    },
+    "expect": "accept"
+  },
+  {
+    "connector": "rss",
+    "operation": "save-mark",
+    "caller": "view",
+    "input": {
+      "revision": 0,
+      "records": [
+        {
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "source": "https://origin.test/feed",
+          "read": false,
+          "favorite": true
+        }
+      ]
+    },
+    "output": {"revision":1,"changed":1},
+    "expect": "accept"
+  },
+  {
+    "connector": "rss",
+    "operation": "save-mark",
+    "caller": "view",
+    "input": {
+      "revision": 1,
+      "records": [
+        {
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "source": "https://origin.test/feed",
+          "read": false,
+          "favorite": true,
+          "version": 1
+        }
+      ]
+    },
+    "output": {"revision":1,"changed":0},
+    "expect": "accept"
+  },
+  {
+    "connector": "rss",
+    "operation": "delete-mark",
+    "caller": "view",
+    "input": {"revision":1,"id":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","version":1},
+    "output": {"revision":2,"changed":1},
+    "expect": "accept"
+  },
+  {
+    "connector": "rss",
+    "operation": "marks",
+    "caller": "agent",
+    "input": {"filter":{"source":"https://origin.test/feed"},"limit":1},
+    "expect": "deny"
+  },
+  {"connector":"rss","operation":"marks","caller":"view","input":{"limit":1},"expect":"deny"},
+  {
+    "connector": "rss",
+    "operation": "save-mark",
+    "caller": "view",
+    "input": {
+      "records": [
+        {
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "source": "https://origin.test/feed",
+          "read": false,
+          "favorite": true
+        }
+      ]
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "rss",
+    "operation": "save-mark",
+    "caller": "view",
+    "input": {
+      "revision": 1,
+      "records": [
+        {
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "source": "https://origin.test/feed",
+          "read": false,
+          "favorite": true,
+          "text": "private"
+        }
+      ]
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "rss",
+    "operation": "save-mark",
+    "caller": "widget",
+    "input": {
+      "revision": 1,
+      "records": [
+        {
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "source": "https://origin.test/feed",
+          "read": false,
+          "favorite": true
+        }
+      ]
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "rss",
+    "operation": "delete-mark",
+    "caller": "view",
+    "input": {"revision":1,"id":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+    "expect": "deny"
+  },
+  {
+    "connector": "rss",
+    "operation": "delete-mark",
+    "caller": "automation",
+    "input": {"revision":1,"id":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","version":1},
+    "expect": "deny"
+  },
+  {
+    "connector": "rss",
+    "operation": "timeline",
+    "caller": "view",
+    "input": {"query":"title"},
+    "output": {
+      "source": "https://origin.test/feed",
+      "status": "ok",
+      "asOf": "2026-01-01T00:00:00Z",
+      "stale": false,
+      "items": [
+        {
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "version": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "title": "Same title",
+          "date": "",
+          "link": "https://origin.test/news",
+          "detail": "origin.test",
+          "summary": "News"
+        }
+      ]
+    },
+    "expect": "accept"
+  },
+  {
+    "connector": "rss",
+    "operation": "timeline",
+    "caller": "view",
+    "input": {},
+    "output": {"source":"https://origin.test/feed","status":"rateLimited","asOf":"","stale":true,"items":[],"retryAfter":60},
+    "expect": "accept"
+  },
+  {
+    "connector": "rss",
+    "operation": "cached",
+    "caller": "widget",
+    "input": {},
+    "output": {"source":"https://origin.test/feed","status":"unavailable","asOf":"","stale":true,"items":[]},
+    "expect": "accept"
+  },
+  {
+    "connector": "rss",
+    "operation": "cached",
+    "caller": "view",
+    "input": {},
+    "output": {
+      "source": "https://origin.test/feed",
+      "status": "partial",
+      "asOf": "2026-01-01T00:00:00Z",
+      "stale": true,
+      "items": [
+        {
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "version": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "title": "Same title",
+          "date": "",
+          "link": "https://origin.test/news",
+          "detail": "origin.test"
+        }
+      ]
+    },
+    "expect": "accept"
+  },
+  {
+    "connector": "rss",
+    "operation": "refresh",
+    "caller": "automation",
+    "input": {"resource":"https://origin.test/feed"},
+    "output": {"source":"https://origin.test/feed","status":"empty","asOf":"2026-01-01T00:00:00Z","stale":false,"items":[]},
+    "expect": "accept"
+  },
+  {
+    "connector": "rss",
+    "operation": "marks",
+    "caller": "widget",
+    "input": {
+      "filter": {"source":"https://origin.test/feed"},
+      "ids": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
+      "limit": 5
+    },
+    "output": {"revision":0,"items":[],"total":0,"partial":false},
+    "expect": "accept"
+  },
+  {"connector":"rss","operation":"refresh","caller":"agent","input":{},"expect":"deny"},
+  {"connector":"rss","operation":"refresh","caller":"view","input":{},"expect":"deny"},
+  {
+    "connector": "rss",
+    "operation": "refresh",
+    "caller": "automation",
+    "input": {"resource":"https://origin.test/feed","query":"new"},
+    "expect": "deny"
+  },
+  {"connector":"rss","operation":"timeline","caller":"widget","input":{},"expect":"deny"},
+  {"connector":"rss","operation":"timeline","caller":"automation","input":{},"expect":"deny"},
+  {"connector":"rss","operation":"cached","caller":"agent","input":{},"expect":"deny"},
+  {"connector":"rss","operation":"cached","caller":"widget","input":{"query":"x"},"expect":"deny"}
 ]
