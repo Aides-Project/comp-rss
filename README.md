@@ -41,6 +41,8 @@ Unsubscribe in the host to revoke the feed and its scheduled reads. Keep reading
 The native pages use English by default and include Simplified Chinese. Keep the ui.* messages even when the CLI reports them unused. The native RSS controls read them by name. To check both languages, set AIDES_DESKTOP to an isolated debug build and run the following for each state supported by the preview tool.
 
 ~~~sh
-node "$AIDES_COMPONENT_CLI" preview component views/reader.json normal - zh-Hans
-node "$AIDES_COMPONENT_CLI" preview component widgets/unread.json empty - en
+node "$AIDES_COMPONENT_CLI" preview component views/reader.json normal test/fixtures/reader.json zh-Hans
+node "$AIDES_COMPONENT_CLI" preview component widgets/unread.json normal test/fixtures/widget.json en
 ~~~
+
+For a lifecycle test set AIDES_DEBUG_SERVER to an absolute path to a disposable debug build with RSS, sync v1 and source-specific removal. Run `node test/isolated.mjs` after the CLI checks. It starts a temporary loopback server, pairs two synthetic devices, checks the actual ZIP, permissions, reviews, records, revocation and removal, then deletes its temporary workspace. It refuses foreground network reviews and creates a future schedule to check authorization and cancellation. Use the host's local RSS transport tests for XML parsing, conditional responses and article rendering.

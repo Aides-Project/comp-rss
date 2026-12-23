@@ -1,0 +1,40 @@
+{
+  "cached": {
+    "source": "https://origin.test/feed",
+    "status": "partial",
+    "asOf": "2026-01-01T00:00:00Z",
+    "stale": true,
+    "items": [
+      {
+        "id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "version": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "title": "Same title",
+        "date": "2026-01-01T00:00:00Z",
+        "link": "https://origin.test/feed/article",
+        "detail": "origin.test · 2026-01-01T00:00:00Z"
+      },
+      {
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "version": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "title": "Same title",
+        "date": "",
+        "link": "https://origin.test/news",
+        "detail": "origin.test"
+      }
+    ]
+  },
+  "marks": {
+    "items": [
+      {
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "source": "https://origin.test/feed",
+        "read": true,
+        "favorite": true,
+        "version": 2
+      }
+    ],
+    "total": 1,
+    "revision": 3,
+    "partial": false
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "cached": {
+    "source": "https://origin.test/feed",
+    "status": "ok",
+    "asOf": "2026-01-01T00:00:00Z",
+    "stale": false,
+    "items": [
+      {
+        "id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "version": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "title": "Same title",
+        "date": "2026-01-01T00:00:00Z",
+        "link": "https://origin.test/feed/article",
+        "detail": "origin.test · 2026-01-01T00:00:00Z",
+        "summary": "New observation."
+      },
+      {
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "version": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "title": "Same title",
+        "date": "",
+        "link": "https://origin.test/news",
+        "detail": "origin.test",
+        "summary": "The publisher did not supply a date."
+      }
+    ]
+  },
+  "marks": {
+    "items": [
+      {
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "source": "https://origin.test/feed",
+        "read": true,
+        "favorite": true,
+        "version": 2
+      }
+    ],
+    "total": 1,
+    "revision": 3,
+    "partial": false
+  },
+  "feeds": {
+    "items": [
+      {
+        "id": "da3e93b9-1660-4aa0-9f39-77d0009c8d53",
+        "source": "https://origin.test/feed",
+        "group": "Science",
+        "retain": true,
+        "version": 1
+      }
+    ],
+    "total": 1,
+    "revision": 3,
+    "partial": false
+  }
+}

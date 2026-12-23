@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
-import {cpSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs'
+import {cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import reader from '../component/views/reader.json' with {type:'json'}
@@ -82,4 +82,20 @@ test('A partial third language adds one file and leaves the canonical archive un
   assert.ok(fr.missing.includes('ui.action.article'))
   assert.notEqual(run('test',path).sha256,out.sha256)
   assert.equal(check().sha256,out.sha256)
+})
+
+test('Synthetic reader and widget snapshots preserve state without relying on title or position', () => {
+  const read = file => JSON.parse(readFileSync(new URL('./fixtures/'+file+'.json', import.meta.url)))
+  const page = read('reader'), card = read('widget')
+  assert.ok(card.cached.stale)
+  assert.ok(card.cached.items.every(row => !Object.hasOwn(row,'summary')))
+  assert.deepEqual(card.marks, page.marks)
+  assert.equal(page.marks.revision, page.feeds.revision)
+  const [recent, earlier] = page.cached.items
+  assert.equal(recent.title, earlier.title)
+  assert.equal(earlier.date,'')
+  assert.notEqual(recent.id,earlier.id)
+  assert.equal(page.marks.items[0].id, earlier.id)
+  assert.equal(page.marks.items[0].source, page.cached.source)
+  assert.equal(page.feeds.items[0].source, page.cached.source)
 })
