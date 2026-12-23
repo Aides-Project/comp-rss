@@ -18,7 +18,7 @@
   "ui.label.source": "订阅地址",
   "ui.label.group": "分组",
   "ui.label.retain": "保留阅读记录",
-  "ui.label.read": "已读",
+  "ui.label.read": "标为已读",
   "ui.label.favorite": "收藏",
   "ui.label.unread": "未读",
   "ui.label.asOf": "最近更新",

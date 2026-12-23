@@ -18,7 +18,7 @@
   "ui.label.source": "Feed URL",
   "ui.label.group": "Group",
   "ui.label.retain": "Keep reading history",
-  "ui.label.read": "Read",
+  "ui.label.read": "Mark as read",
   "ui.label.favorite": "Favorite",
   "ui.label.unread": "Unread",
   "ui.label.asOf": "Last updated",

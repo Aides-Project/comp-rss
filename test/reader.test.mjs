@@ -99,3 +99,9 @@ test('Synthetic reader and widget snapshots preserve state without relying on ti
   assert.equal(page.marks.items[0].source, page.cached.source)
   assert.equal(page.feeds.items[0].source, page.cached.source)
 })
+
+test('Read and unread icon buttons describe their next action for accessibility', () => {
+  for (const table of [en,zh]) {
+    for (const name of ['read','markUnread']) assert.match(table['ui.label.'+name],/^(Mark as |标为)/)
+  }
+})
