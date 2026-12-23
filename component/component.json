@@ -1,12 +1,22 @@
 {
   "schemaVersion": 1,
-  "id": "writing",
-  "name": "Writing",
+  "id": "rss",
+  "name": "RSS",
   "version": "1.0.0",
-  "minAidesVersion": "0.5.0",
-  "description": "Polish a paragraph while preserving its meaning.",
+  "minAidesVersion": "0.8.0",
+  "description": "Read public RSS and Atom feeds and summarize selected articles with their sources.",
   "license": "MIT",
+  "keywords": ["RSS", "Atom", "feeds", "news", "订阅源", "文章摘要"],
+  "connectors": [
+    {"id": "rss", "name": "Public feed", "entry": "connector/rss.json"}
+  ],
   "skills": [
-    { "id": "example", "name": "Edit prose", "entry": "skills/example/SKILL.md" }
+    {
+      "id": "digest",
+      "name": "Summarize a feed article",
+      "entry": "skills/digest/SKILL.md",
+      "requires": ["connector:rss"],
+      "aliases": ["Summarize a selected RSS entry", "总结订阅文章", "查看订阅源标题"]
+    }
   ]
 }

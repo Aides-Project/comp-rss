@@ -1,0 +1,202 @@
+[
+  {
+    "connector": "rss",
+    "operation": "find",
+    "caller": "agent",
+    "input": {"resource":"https://origin.test/feed","query":"news"},
+    "output": {
+      "source": "https://origin.test/feed",
+      "status": "ok",
+      "asOf": "2026-01-01T00:00:00Z",
+      "stale": false,
+      "items": [
+        {
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "version": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "title": "Same title",
+          "date": "",
+          "link": "https://origin.test/news",
+          "detail": "origin.test"
+        }
+      ]
+    },
+    "expect": "accept"
+  },
+  {
+    "connector": "rss",
+    "operation": "extract",
+    "caller": "agent",
+    "input": {
+      "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "output": {
+      "source": "https://origin.test/feed",
+      "status": "ok",
+      "asOf": "2026-01-01T00:00:00Z",
+      "stale": false,
+      "items": [
+        {
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "version": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "title": "Same title",
+          "date": "",
+          "link": "https://origin.test/news",
+          "detail": "origin.test"
+        }
+      ],
+      "text": "A public excerpt."
+    },
+    "expect": "accept"
+  },
+  {"connector":"rss","operation":"find","caller":"view","input":{},"expect":"deny"},
+  {"connector":"rss","operation":"find","caller":"script","input":{},"expect":"deny"},
+  {"connector":"rss","operation":"find","caller":"agent","input":{"url":"https://origin.test/feed"},"expect":"deny"},
+  {
+    "connector": "rss",
+    "operation": "find",
+    "caller": "agent",
+    "input": {
+      "query": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "rss",
+    "operation": "find",
+    "caller": "agent",
+    "input": {},
+    "output": {
+      "source": "https://origin.test/feed",
+      "status": "ok",
+      "asOf": "2026-01-01T00:00:00Z",
+      "stale": false,
+      "items": [
+        {
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "version": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "title": "Same title",
+          "date": "",
+          "link": "https://origin.test/news",
+          "detail": "origin.test",
+          "summary": "private"
+        }
+      ]
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "rss",
+    "operation": "find",
+    "caller": "agent",
+    "input": {},
+    "output": {
+      "source": "https://origin.test/feed",
+      "status": "ok",
+      "asOf": "2026-01-01T00:00:00Z",
+      "stale": false,
+      "items": [
+        {
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "version": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "title": "Same title",
+          "date": "",
+          "link": "https://origin.test/news",
+          "detail": "origin.test"
+        },
+        {
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "version": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "title": "Same title",
+          "date": "",
+          "link": "https://origin.test/news",
+          "detail": "origin.test"
+        },
+        {
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "version": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "title": "Same title",
+          "date": "",
+          "link": "https://origin.test/news",
+          "detail": "origin.test"
+        },
+        {
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "version": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "title": "Same title",
+          "date": "",
+          "link": "https://origin.test/news",
+          "detail": "origin.test"
+        },
+        {
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "version": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "title": "Same title",
+          "date": "",
+          "link": "https://origin.test/news",
+          "detail": "origin.test"
+        },
+        {
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "version": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "title": "Same title",
+          "date": "",
+          "link": "https://origin.test/news",
+          "detail": "origin.test"
+        }
+      ]
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "rss",
+    "operation": "extract",
+    "caller": "agent",
+    "input": {"id":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+    "expect": "deny"
+  },
+  {
+    "connector": "rss",
+    "operation": "extract",
+    "caller": "widget",
+    "input": {
+      "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "rss",
+    "operation": "extract",
+    "caller": "agent",
+    "input": {"id":"short","version":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+    "expect": "deny"
+  },
+  {
+    "connector": "rss",
+    "operation": "extract",
+    "caller": "agent",
+    "input": {
+      "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "output": {
+      "source": "https://origin.test/feed",
+      "status": "ok",
+      "asOf": "2026-01-01T00:00:00Z",
+      "stale": false,
+      "items": [
+        {
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "version": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "title": "Same title",
+          "date": "",
+          "link": "https://origin.test/news",
+          "detail": "origin.test"
+        }
+      ],
+      "contentPreview": {}
+    },
+    "expect": "deny"
+  }
+]

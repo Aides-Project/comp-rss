@@ -1,12 +1,5 @@
 # Changelog
 
-## Unreleased
-
-- Set the host v1 example minimum to Aides 0.8.0 and document capability negotiation.
-- Add an optional scoped host contract with caller, shape and packaging tests.
-- Pin host v1 tooling for checks and releases. Preserve the original Skill archive.
-- Document isolated host checks, caller restrictions and typed native controls.
-
 ## 1.0.0
 
-- Add the Edit prose Skill and a synthetic preservation example.
+- Bind a public RSS or Atom feed to a specific Area. Search titles and request a cited summary of a selected version.
