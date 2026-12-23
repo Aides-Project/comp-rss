@@ -1,0 +1,124 @@
+{
+  "presentationVersion": 4,
+  "title": "@l10n:view.reader.name",
+  "state": {"query":"","group":"","retain":true,"read":false,"favorite":false,"source":"unbound"},
+  "dataSources": [
+    {"id":"cached","operation":"cached","input":{}},
+    {"id":"marks","operation":"marks","input":{"filter":{"source":"$state.source"},"limit":64}},
+    {"id":"feeds","operation":"feeds","input":{"filter":{"source":"$state.source"},"limit":1}}
+  ],
+  "actions": [
+    {"id":"timeline","operation":"timeline","input":{"query":"$state.query"},"name":"@l10n:ui.action.timeline"},
+    {
+      "id": "article",
+      "operation": "article",
+      "input": {"id":"$row.id","version":"$row.version"},
+      "name": "@l10n:ui.action.article"
+    },
+    {
+      "id": "save-feed",
+      "operation": "save-feed",
+      "input": {
+        "revision": "$data.feeds.revision",
+        "records": [{"id":"$new.id","source":"$data.cached.source","group":"$state.group","retain":"$state.retain"}]
+      },
+      "name": "@l10n:ui.action.saveFeed"
+    },
+    {
+      "id": "save-mark",
+      "operation": "save-mark",
+      "input": {
+        "revision": "$data.marks.revision",
+        "records": [{"id":"$row.id","source":"$data.cached.source","read":"$state.read","favorite":"$state.favorite"}]
+      },
+      "name": "@l10n:ui.action.saveMark"
+    },
+    {
+      "id": "delete-feed",
+      "operation": "delete-feed",
+      "input": {"id":"$row.id","version":"$row.version","revision":"$data.feeds.revision"},
+      "name": "@l10n:ui.action.deleteFeed"
+    },
+    {
+      "id": "delete-mark",
+      "operation": "delete-mark",
+      "input": {"id":"$row.id","version":"$row.version","revision":"$data.marks.revision"},
+      "name": "@l10n:ui.action.deleteMark"
+    }
+  ],
+  "layout": [
+    {"type":"binding"},
+    {"type":"text","text":"@l10n:ui.help.reader"},
+    {
+      "type": "row",
+      "children": [
+        {"type":"search","id":"query","title":"@l10n:ui.label.query","action":"timeline"},
+        {"type":"button","action":"timeline","title":"@l10n:ui.action.timeline"}
+      ]
+    },
+    {
+      "type": "result",
+      "action": "timeline",
+      "fields": ["title","date","summary","link"],
+      "columns": {
+        "title": {"label":"@l10n:ui.label.title"},
+        "date": {"label":"@l10n:ui.label.date"},
+        "summary": {"label":"@l10n:ui.label.summary"},
+        "link": {"label":"@l10n:ui.label.link"}
+      }
+    },
+    {
+      "type": "list",
+      "source": "cached",
+      "fields": ["title","date","summary","link"],
+      "columns": {
+        "title": {"label":"@l10n:ui.label.title"},
+        "date": {"label":"@l10n:ui.label.date"},
+        "summary": {"label":"@l10n:ui.label.summary"},
+        "link": {"label":"@l10n:ui.label.link"}
+      },
+      "children": [
+        {"type":"button","action":"article","title":"@l10n:ui.action.article"},
+        {"type":"toggle","id":"read","title":"@l10n:ui.label.read"},
+        {"type":"toggle","id":"favorite","title":"@l10n:ui.label.favorite"},
+        {"type":"button","action":"save-mark","title":"@l10n:ui.action.saveMark"}
+      ]
+    },
+    {
+      "type": "result",
+      "action": "article",
+      "fields": ["title","link"],
+      "columns": {"title":{"label":"@l10n:ui.label.title"},"link":{"label":"@l10n:ui.label.link"}}
+    },
+    {
+      "type": "sheet",
+      "title": "@l10n:ui.label.group",
+      "children": [
+        {"type":"input","id":"group","title":"@l10n:ui.label.group"},
+        {"type":"toggle","id":"retain","title":"@l10n:ui.label.retain"},
+        {"type":"button","action":"save-feed","title":"@l10n:ui.action.saveFeed"},
+        {
+          "type": "list",
+          "source": "feeds",
+          "fields": ["source","group","retain"],
+          "columns": {
+            "source": {"label":"@l10n:ui.label.source"},
+            "group": {"label":"@l10n:ui.label.group"},
+            "retain": {"label":"@l10n:ui.label.retain"}
+          },
+          "children": [{"type":"button","action":"delete-feed","title":"@l10n:ui.action.deleteFeed"}]
+        },
+        {
+          "type": "list",
+          "source": "marks",
+          "fields": ["read","favorite"],
+          "columns": {"read":{"label":"@l10n:ui.label.read"},"favorite":{"label":"@l10n:ui.label.favorite"}},
+          "children": [{"type":"button","action":"delete-mark","title":"@l10n:ui.action.deleteMark"}]
+        }
+      ]
+    }
+  ],
+  "emptyState": "@l10n:ui.status.empty",
+  "errorState": "@l10n:ui.status.error",
+  "accessibility": "@l10n:ui.help.reader"
+}

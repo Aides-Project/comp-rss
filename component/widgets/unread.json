@@ -1,0 +1,24 @@
+{
+  "presentationVersion": 4,
+  "title": "@l10n:widget.unread.name",
+  "size": "medium",
+  "target": "reader",
+  "refresh": 900,
+  "state": {"source":"unbound"},
+  "dataSources": [
+    {"id":"cached","operation":"cached","input":{}},
+    {"id":"marks","operation":"marks","input":{"filter":{"source":"$state.source"},"limit":5}}
+  ],
+  "layout": [
+    {"type":"text","text":"@l10n:ui.help.widget"},
+    {
+      "type": "list",
+      "source": "cached",
+      "fields": ["title","date"],
+      "columns": {"title":{"label":"@l10n:ui.label.title"},"date":{"label":"@l10n:ui.label.date"}}
+    }
+  ],
+  "emptyState": "@l10n:ui.status.unavailable",
+  "errorState": "@l10n:ui.status.error",
+  "accessibility": "@l10n:ui.help.widget"
+}

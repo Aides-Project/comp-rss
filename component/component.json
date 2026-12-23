@@ -6,17 +6,54 @@
   "minAidesVersion": "0.8.0",
   "description": "Read public RSS and Atom feeds and summarize selected articles with their sources.",
   "license": "MIT",
-  "keywords": ["RSS", "Atom", "feeds", "news", "订阅源", "文章摘要"],
+  "keywords": [
+    "RSS",
+    "Atom",
+    "feeds",
+    "news",
+    "订阅源",
+    "文章摘要"
+  ],
   "connectors": [
-    {"id": "rss", "name": "Public feed", "entry": "connector/rss.json"}
+    {
+      "id": "rss",
+      "name": "Public feed",
+      "entry": "connector/rss.json"
+    }
   ],
   "skills": [
     {
       "id": "digest",
       "name": "Summarize a feed article",
       "entry": "skills/digest/SKILL.md",
-      "requires": ["connector:rss"],
-      "aliases": ["Summarize a selected RSS entry", "总结订阅文章", "查看订阅源标题"]
+      "requires": [
+        "connector:rss"
+      ],
+      "aliases": [
+        "Summarize a selected RSS entry",
+        "总结订阅文章",
+        "查看订阅源标题"
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "reader",
+      "name": "Feed reader",
+      "entry": "views/reader.json",
+      "requires": [
+        "connector:rss"
+      ]
+    }
+  ],
+  "widgets": [
+    {
+      "id": "unread",
+      "name": "Recent articles",
+      "entry": "widgets/unread.json",
+      "requires": [
+        "connector:rss"
+      ]
     }
   ]
 }

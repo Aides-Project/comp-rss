@@ -201,6 +201,56 @@
       "execution": {"adapter":"host","version":1,"capability":"service","action":"read","profile":{"id":"rss"}}
     },
     {
+      "id": "article",
+      "name": "Open the selected article",
+      "description": "Request one exact article version for native display. Never fetch the linked page.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "resource": {"type":"string","minLength":1,"maxLength":512},
+          "id": {"type":"string","minLength":64,"maxLength":64},
+          "version": {"type":"string","minLength":64,"maxLength":64}
+        },
+        "required": ["id","version"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "status": {"type":"string","enum":["ok","empty","partial","unavailable","rateLimited"]},
+          "source": {"type":"string","minLength":1,"maxLength":512},
+          "asOf": {"type":"string","minLength":0,"maxLength":64},
+          "stale": {"type":"boolean"},
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {"type":"string","minLength":64,"maxLength":64},
+                "version": {"type":"string","minLength":64,"maxLength":64},
+                "title": {"type":"string","minLength":0,"maxLength":512},
+                "detail": {"type":"string","minLength":0,"maxLength":1024},
+                "date": {"type":"string","minLength":0,"maxLength":64},
+                "link": {"type":"string","minLength":0,"maxLength":8192}
+              },
+              "required": ["id","version","title","date","link","detail"],
+              "additionalProperties": false
+            },
+            "minItems": 0,
+            "maxItems": 1
+          },
+          "retryAfter": {"type":"integer","minimum":1,"maximum":9007199254740991},
+          "contentPreview": {"type":"object","additionalProperties":true}
+        },
+        "required": ["source","status","asOf","stale","items"],
+        "additionalProperties": false
+      },
+      "effects": ["read","outbound"],
+      "resources": ["feed"],
+      "availability": ["view"],
+      "execution": {"adapter":"host","version":1,"capability":"service","action":"read","profile":{"id":"rss"}}
+    },
+    {
       "id": "refresh",
       "name": "Refresh on a schedule",
       "description": "Refresh the selected feed after separate approval for network use and a schedule.",

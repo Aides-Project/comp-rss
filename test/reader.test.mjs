@@ -1,0 +1,85 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {execFileSync} from 'node:child_process'
+import {cpSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import reader from '../component/views/reader.json' with {type:'json'}
+import unread from '../component/widgets/unread.json' with {type:'json'}
+import en from '../component/locales/en.json' with {type:'json'}
+import zh from '../component/locales/zh-Hans.json' with {type:'json'}
+import feed from '../component/connector/rss.json' with {type:'json'}
+import app from '../component/component.json' with {type:'json'}
+
+test('Reader and widget load no remote feed or article automatically', () => {
+  assert.equal(unread.target, app.views[0].id)
+  assert.equal(unread.actions, undefined)
+  assert.deepEqual(unread.dataSources.map(s => s.operation), ['cached','marks'])
+  for (const [kind,page] of [['view',reader],['widget',unread]]) {
+    assert.equal(page.presentationVersion, 4)
+    assert.deepEqual(app[kind+'s'][0].requires, ['connector:rss'])
+    for (const ref of [...page.dataSources,...page.actions ?? []]) {
+      const op = feed.operations.find(o => o.id === ref.id)
+      assert.equal(ref.id, ref.operation)
+      assert.ok(op.availability.includes(kind))
+      if (page.dataSources.includes(ref)) {
+        if (op.execution.adapter === 'host') assert.equal(op.id, 'cached')
+        else {
+          assert.equal(op.execution.action,'list')
+          assert.deepEqual(ref.input.filter, {source:'$state.source'})
+        }
+      }
+    }
+  }
+})
+
+test('Native preview preserves a single version and has no widget or Agent access', () => {
+  const preview = feed.operations.filter(op => op.output.properties.contentPreview)
+  assert.deepEqual(preview.map(op => op.id), ['article'])
+  assert.deepEqual(preview[0].availability, ['view'])
+  assert.deepEqual(preview[0].input.required, ['id','version'])
+  const byID = Object.fromEntries(reader.actions.map(a => [a.id,a.input]))
+  assert.deepEqual(byID.article, {id:'$row.id',version:'$row.version'})
+  assert.deepEqual(byID.timeline, {query:'$state.query'})
+  for (const key of ['feed','mark']) {
+    const prefix = '$data.'+key+'s.revision'
+    assert.equal(byID['save-'+key].revision, prefix)
+    assert.equal(byID['save-'+key].records[0].source, '$data.cached.source')
+    assert.deepEqual(byID['delete-'+key], {id:'$row.id',version:'$row.version',revision:prefix})
+  }
+})
+
+test('Native control keys, states and fallback titles are available in both languages', () => {
+  assert.deepEqual(Object.keys(en).sort(), Object.keys(zh).sort())
+  assert.equal(en['component.description'],app.description)
+  for (const key of ['ui.label.unread','ui.label.unknownRead','ui.label.asOf','ui.label.retained',
+                     'ui.status.conflict','ui.status.stale','ui.status.rateLimited','ui.status.unavailable',
+                     'ui.label.restricted','ui.label.noDate','ui.action.article','ui.action.timeline']) {
+    assert.ok(en[key] && zh[key])
+    assert.notEqual(en[key],zh[key])
+  }
+  for (const page of [reader,unread]) {
+    for (const [,key] of JSON.stringify(page).matchAll(/@l10n:([a-zA-Z.]+)/g)) {
+      assert.ok(en[key] && zh[key], key)
+    }
+  }
+})
+
+const cli = process.env.AIDES_COMPONENT_CLI
+test('A partial third language adds one file and leaves the canonical archive unchanged', {skip:!cli}, t => {
+  const root = mkdtempSync(join(tmpdir(),'rss-locales-'))
+  t.after(() => rmSync(root,{recursive:true,force:true}))
+  const path = join(root,'component')
+  cpSync(new URL('../component/',import.meta.url),path,{recursive:true})
+  const run = (...args) => JSON.parse(execFileSync(process.execPath,[cli,...args,'--json'],{encoding:'utf8'}))
+  const out = run('package',path,join(root,'dist'))
+  const zip = join(root,'dist',out.filename)
+  const check = () => run('verify',zip,zip+'.sha256')
+  assert.equal(check().sha256,out.sha256)
+  writeFileSync(join(path,'locales','fr.json'), JSON.stringify({'view.reader.name':'Abonnements'}))
+  const fr = run('locales',path).locales.coverage.fr
+  assert.equal(fr.translated,1)
+  assert.ok(fr.missing.includes('ui.action.article'))
+  assert.notEqual(run('test',path).sha256,out.sha256)
+  assert.equal(check().sha256,out.sha256)
+})
