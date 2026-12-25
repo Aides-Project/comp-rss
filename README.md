@@ -1,12 +1,86 @@
 # RSS
 
-Read a public RSS or Atom feed in Aides. Select one full public HTTPS feed URL per connector in the current Area. Use an ASCII domain and the default HTTPS port. The host validates the address, DNS and destination and refuses redirects. Credentials, tracking parameters, private feeds and login pages are unsupported. The feed must supply the text. Aides does not fetch original articles or remote images.
+## Overview
 
-In Chat, select this connector and the digest Skill. Ask for matching titles, choose a specific article and ask for a summary with sources. Grant **find** for the title search, and **extract** separately for one selected version. The host sends one request to the approved feed per search or extraction. Matching happens on the host. Cloud use requires separate approval. Agent results contain up to five titles per search or one excerpt of up to 4096 bytes. Treat all content as untrusted and check the cited source. A changed entry needs a new selection.
+Follow public RSS and Atom feeds in an Aides Area. Read what the publisher
+included in each entry, or select one article in Chat for a summary with a
+source citation. Aides does not fetch the original article or remote images.
+
+## Features
+
+- Group subscriptions, search a feed and filter by unread or favorite status.
+- Open a specific version of an entry in **Feed reader**. If the entry has
+  changed, refresh the list and select it again.
+- See an unread count for up to five recent entries in **Recent articles**.
+  The count is unknown when the saved feed or reading history is unavailable.
+- Refresh on demand or approve a separate schedule. Opening the reader or
+  widget uses a cached snapshot without contacting the publisher.
+- Use the reader and widget in English (default) or Simplified Chinese.
+
+## Getting started
+
+1. Install RSS from the signed official catalog in Aides. Add it to an Area.
+2. Set up **Public feed** with the full HTTPS URL of one feed. Choose a
+   dedicated **reading** dataset for that subscription.
+3. Connect **Feed reader** to that feed. Allow reading its settings and
+   article marks. Choose **Refresh feed** with the search field empty,
+   select an entry and choose **Read article**.
+4. Optionally connect **Recent articles** to the same feed and dataset.
+   Allow edits if you want to save favorites, reading status or preferences.
+
+## Examples
+
+In **Feed reader**, search for “trains”, open an entry and mark it as a
+favorite. Select **Favorites only** to find it again.
+
+In Chat, select the connector and **Summarize a feed article**. Ask “Which
+titles in this feed mention trains?” Choose one result by title and date,
+then ask “Summarize the selected entry and cite the source and original link
+if available.” The Skill can return up to five titles or one excerpt of up to
+4,096 bytes. Check the source before relying on a summary. Feed content is
+untrusted and the excerpt may be incomplete.
+
+## Requirements
+
+Use an Aides client and server at version 0.8.0 or later with the RSS host
+v1 profile and native reader support. Chat summaries need a configured model.
+No feed account is required.
+
+Use a direct public HTTPS feed URL with an ASCII domain and the default port.
+The host checks the address, DNS and destination. Redirects, credentials,
+tracking parameters, private feeds and login pages are unsupported. The
+host blocks external entities, tracking media and scripts.
+
+## Permissions
+
+- **Feed access.** Authorize one URL per connector binding. Each Chat title
+  search (`find`) or extraction (`extract`) requests that feed once. Grant
+  extraction separately for the selected entry and version. The host filters
+  titles locally, so the publisher never receives your query. Cloud model
+  use requires separate approval.
+- **Reading history.** Grant read access for preferences and article marks,
+  and management access only to change or clear them. The dataset holds
+  the URL, group, retention preference, source-specific article IDs, read
+  flags and favorites. It contains no titles or article bodies. A shared
+  dataset grants access across its records, so use one dataset per feed.
+- **Background refresh.** For the optional `refresh` rule, select the same
+  feed URL and approve network access, schedule, time zone and request
+  budget for that rule only. Leave the model unset. You can run an approved
+  rule immediately from its host control.
+
+Unsubscribe in Aides to revoke the feed and scheduled reads. Keep reading
+history by default or separately confirm erasing that source’s preferences
+and marks. Changing a group or retention preference alone never revokes
+access or deletes data. Removing a binding or installation preserves the
+dataset. Retained history grants no feed access. To reuse it, explicitly
+grant the same dataset to the same feed in the same Area. Use the host’s
+dataset export for a backup.
 
 ## Development
 
-Use Node 24.12 or newer and an absolute path to a reviewed checkout of the components CLI. The client and server need Aides 0.8.0 or newer and the RSS host v1 profile. Use only an isolated debug workspace with synthetic data for local archives. Production installs use the signed official catalog.
+Use Node 24.12 or newer and an absolute path to a reviewed checkout of the
+components CLI at the revision pinned in both workflows. Use only an isolated
+debug workspace with synthetic data for local archives.
 
 ~~~sh
 export AIDES_COMPONENT_CLI="$PWD/../components/cli/index.mts"
@@ -20,29 +94,54 @@ node "$AIDES_COMPONENT_CLI" package component dist
 node "$AIDES_COMPONENT_CLI" verify dist/*.zip dist/*.sha256
 ~~~
 
-The shared workflows use the same pinned revision. Before a release, verify the revision supports this host contract and the approved publisher accepts the archive. An independent fork needs its own grants.
+### Refresh and retention
 
-## Refresh and retention
+The `timeline` operation refreshes the in-memory snapshot with an empty
+query or filters the response locally for a search. The host labels
+`cached` as outbound under the shared service capability, but the operation
+performs no request. An ETag permits a conditional GET. A 304 preserves
+entries. A 429 or 503 delays the next attempt. A failed refresh may leave a
+stale snapshot. Only approved rule snapshots survive host restarts.
 
-Choose **timeline** for a manual refresh. An empty search refreshes the in-memory snapshot. A search filters the returned feed on the host without sending your query to the publisher. A separate **refresh** rule can update the feed in the background. Set the same source URL as the resource, approve the network, schedule, time zone and budget for this rule only. Do not attach a model. Run an existing rule now through its host control. An ETag allows a conditional GET. A 304 preserves entries. A 429 or 503 delays the next attempt. A failed refresh can leave a stale snapshot. Only authorized rule snapshots survive host restarts.
+The reader uses the exact approved URL for state queries. Missing publication
+times stay unknown. Duplicate entries collapse by identifier or canonical
+link within a feed. Without either, changed content may get a new identifier.
 
-Use a dedicated **reading** dataset for each subscription. Enable read access for article marks and settings. Grant management only to edit them. The dataset stores the URL, group, retention preference, source-scoped article IDs, read and favorite flags. It contains no titles or bodies. Editing requires the current dataset revision and the current record version for an existing row. Reload after a conflict. Inspect the receipt and read back the row before retrying any uncertain edit.
+Edits require the current dataset revision and the observed record version
+for existing rows. Reload on conflict. Check the receipt and read back the
+row before retrying an uncertain edit. Version 1 is the initial schema.
+Future changes require a verified copy and a tested rollback. Leave
+incompatible older versions read-only.
 
-Aides keeps the dataset when a binding or installation is removed. Retained marks grant no feed access. Reuse them by deliberately granting the same dataset to the same feed in the same Area. Use the host dataset export for a backup. Version 1 is the initial schema, with no migration. A future schema change requires a verified copy and a tested rollback. Leave incompatible older versions read-only.
+### Reader and widget checks
 
-## Reader and widget
-
-Bind **Feed reader** and **Recent articles** to the chosen connector. Use a client with the native RSS reader. Its template gets the source from the approved binding. The native reader supplies that exact URL for state queries and passes the observed row version on updates. Use groups to organize feeds, search a feed, filter unread or favorite entries, and open a specific version to view the publisher's text. External entities, tracking media and scripts are blocked by the host. Missing publication times stay unknown. Duplicate entries collapse by identifier or canonical link within a feed. If neither is present, a change to the published content can create a new identifier.
-
-The widget reads cached metadata and same-source marks. Its count applies to at most five recent articles. Missing history or a missing snapshot means the count is unknown. Opening a page or widget never refreshes a remote feed automatically. The host labels the cached service operation as outbound under the shared service capability, but this operation performs no request.
-
-Unsubscribe in the host to revoke the feed and its scheduled reads. Keep reading history by default or separately confirm erasing this source's preferences and article marks. A group edit or a retention preference alone never revokes access or deletes data. Separate subscriptions should have separate datasets. Granting access to a shared dataset authorizes its records across that dataset.
-
-The native pages use English by default and include Simplified Chinese. Keep the ui.* messages even when the CLI reports them unused. The native RSS controls read them by name. To check both languages, set AIDES_DESKTOP to an isolated debug build and run the following for each state supported by the preview tool.
+Keep the `ui.*` messages even when the CLI reports them unused. Native
+controls look them up by name. Set `AIDES_DESKTOP` to an isolated debug
+build and preview both languages for each supported state.
 
 ~~~sh
 node "$AIDES_COMPONENT_CLI" preview component views/reader.json normal test/fixtures/reader.json zh-Hans
 node "$AIDES_COMPONENT_CLI" preview component widgets/unread.json normal test/fixtures/widget.json en
 ~~~
 
-For a lifecycle test set AIDES_DEBUG_SERVER to an absolute path to a disposable debug build with RSS, sync v1 and source-specific removal. Run `node test/isolated.mjs` after the CLI checks. It starts a temporary loopback server, pairs two synthetic devices, checks the actual ZIP, permissions, reviews, records, revocation and removal, then deletes its temporary workspace. It refuses foreground network reviews and creates a future schedule to check authorization and cancellation. Use the host's local RSS transport tests for XML parsing, conditional responses and article rendering.
+For lifecycle checks, set `AIDES_DEBUG_SERVER` to an absolute path to a
+disposable debug build with RSS, sync v1 and source-specific removal. Run
+`node test/isolated.mjs` after the CLI checks. It starts a temporary loopback
+server, pairs two synthetic devices, checks the ZIP, permissions, reviews,
+records, revocation and removal, then deletes the temporary workspace.
+It refuses foreground network reviews and creates a future schedule to
+check authorization and cancellation. Use the host’s local RSS transport
+tests for XML parsing, conditional responses and article rendering.
+
+## Contributing
+
+Follow the [contribution guide](CONTRIBUTING.md) and
+[development checklist](AGENTS.md). Include a synthetic regression case,
+permission changes, compatibility and the verified ZIP digest. Keep both
+workflow revisions aligned and verify publisher support before release.
+GitHub Releases provide release notes only. Production installations use
+the official signed catalog. Independent forks need their own grants.
+
+## License
+
+[MIT](LICENSE). Retain the copyright and permission notice in copies.
