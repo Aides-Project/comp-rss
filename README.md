@@ -89,10 +89,7 @@ dataset export for a backup.
 
 ## Development
 
-Use Node 24.12 or newer and an absolute path to a reviewed checkout of the
-components CLI that supports Chat summaries. The release workflow pins
-must be updated together after a compatible revision is published. Use only
-an isolated debug workspace with synthetic data for local archives.
+Use Node.js 24.12 or later and the [pinned component tools](.github/workflows/check.yml) with `chatSummary` v1 support. Set `AIDES_COMPONENT_CLI` to the absolute path of `cli/index.mts` in that checkout. Use only an isolated debug workspace with synthetic data for local archives.
 
 ~~~sh
 export AIDES_COMPONENT_CLI="$PWD/../components/cli/index.mts"
