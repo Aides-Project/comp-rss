@@ -5,7 +5,7 @@ import feed from '../component/connector/rss.json' with {type:'json'}
 import app from '../component/component.json' with {type:'json'}
 
 test('Every host operation is a scoped public read without credentials or script authority', () => {
-  assert.equal(app.minAidesVersion, '0.8.0')
+  assert.equal(app.minAidesVersion, '0.8.3')
   assert.deepEqual(feed.resources, [{id:'feed', type:'url'}])
   assert.equal(feed.connections, undefined)
   for (const op of feed.operations.filter(o => o.execution.adapter === 'host')) {

@@ -10,6 +10,7 @@ import {tmpdir} from 'node:os'
 import {isAbsolute,join} from 'node:path'
 import {setTimeout as delay} from 'node:timers/promises'
 import {fileURLToPath} from 'node:url'
+import reader from '../component/views/reader.json' with {type:'json'}
 import feed from '../component/connector/rss.json' with {type:'json'}
 
 const {AIDES_COMPONENT_CLI:cli,AIDES_DEBUG_SERVER:server} = process.env
@@ -18,7 +19,7 @@ const run = (...args) => JSON.parse(execFileSync(process.execPath,[cli,...args,'
 const root = realpathSync(mkdtempSync(join(tmpdir(),'rss-host-')))
 const id = () => randomUUID().toUpperCase()
 const workspace = join(root,'workspace')
-const hostCapabilities = {service:1,sync:1}
+const hostCapabilities = {service:1,sync:1,chatSummary:1}
 const source = 'https://origin.test/feed'
 let child, stopped, token
 try {
@@ -93,10 +94,18 @@ try {
   assert.equal(pkgInfo.incompatible,false)
   assert.equal(pkgInfo.locales['zh-Hans']['ui.label.unread'],'未读')
   assert.equal(pkgInfo.locales.en['ui.label.unread'],'Unread')
+  // The catalog serves ui.* controls. Chat-only field labels are scoped to
+  // a separate, live card request and tested in the package contract.
+  assert.equal(pkgInfo.locales.en['ui.status.empty'],'No articles to show for this selection.')
+  assert.equal(pkgInfo.locales['zh-Hans']['ui.status.empty'],'当前选择下暂无可显示的文章。')
   for (const row of [view,widget]) {
     const {page} = await api('page',request(row))
     assert.equal(page.presentationVersion,4)
-    await denied(api('page',{...request(row),hostCapabilities:{service:1}}))
+    if (row === view) {
+      assert.deepEqual(page.chat,reader.chat)
+      assert.ok(page.chat.every(card => card.mode === 'summary' && !card.action))
+    } else assert.equal(page.chat,undefined)
+    await denied(api('page',{...request(row),hostCapabilities:{service:1,sync:1}}))
   }
   console.log('Verified archive, isolated install, two client identities, cross-Area denial, native page and locale delivery')
   const invoke = (row,operation,input,readOnly=true) => api('invoke',{
@@ -124,6 +133,7 @@ try {
     assert.deepEqual(snapshot.items,[])
     await denied(invoke(row,'timeline',{}))
     await denied(invoke(row,'article',{id:'a'.repeat(64),version:'b'.repeat(64)}))
+    await denied(invoke(row,'find',{}))
     await denied(invoke(row,'extract',{id:'a'.repeat(64),version:'b'.repeat(64)}))
   }
   await review('timeline',{},false)

@@ -1,6 +1,22 @@
 {
   "presentationVersion": 4,
   "title": "@l10n:view.reader.name",
+  "chat": [
+    {
+      "mode": "summary",
+      "connector": "rss",
+      "operation": "find",
+      "layout": "list",
+      "fields": ["source","status","items.title","items.date","items.link"]
+    },
+    {
+      "mode": "summary",
+      "connector": "rss",
+      "operation": "extract",
+      "layout": "text",
+      "fields": ["items.title","items.date","items.link","source","status","text"]
+    }
+  ],
   "state": {"query":"","group":"","retain":true,"read":false,"favorite":false,"source":"unbound"},
   "dataSources": [
     {"id":"cached","operation":"cached","input":{}},

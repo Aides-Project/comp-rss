@@ -105,3 +105,56 @@ test('Read and unread icon buttons describe their next action for accessibility'
     for (const name of ['read','markUnread']) assert.match(table['ui.label.'+name],/^(Mark as |标为)/)
   }
 })
+
+test('Chat shows the source for each read and an excerpt only after versioned extraction', () => {
+  const common = ['source','status','items.title','items.date','items.link']
+  assert.deepEqual(reader.chat.map(card => card.operation), ['find','extract'])
+  assert.equal(unread.chat, undefined)
+  for (const card of reader.chat) {
+    const op = feed.operations.find(o => o.id === card.operation)
+    assert.deepEqual(op.availability,['agent'])
+    assert.deepEqual(op.effects,['read','outbound'])
+    assert.equal(op.execution.profile.id,'rss')
+    assert.equal(card.connector,'rss')
+    assert.equal(card.mode,'summary')
+    assert.equal(card.action,undefined)
+    const selected = card.operation === 'extract'
+    assert.equal(card.layout,selected ? 'text' : 'list')
+    const expected = selected ? [...common,'text'] : common
+    assert.deepEqual([...card.fields].sort(),[...expected].sort())
+    const keys = [
+      ...expected.map(field => 'field.'+field.split('.').at(-1)),
+      ...op.output.properties.status.enum.map(code => 'ui.status.'+code),
+      reader.emptyState.slice('@l10n:'.length)
+    ]
+    for (const key of keys) {
+      assert.ok(en[key]?.trim() && zh[key]?.trim(), key)
+      assert.notEqual(en[key],zh[key])
+    }
+  }
+})
+
+test('CLI blocks field escalation, another caller’s operations and unsupported clients', {skip:!cli}, t => {
+  const root = mkdtempSync(join(tmpdir(),'rss-chat-'))
+  t.after(() => rmSync(root,{recursive:true,force:true}))
+  const path = join(root,'component')
+  cpSync(new URL('../component/',import.meta.url),path,{recursive:true})
+  const validate = () => execFileSync(process.execPath,[cli,'validate',path,'--json'],{stdio:'pipe'})
+  assert.equal(JSON.parse(validate()).ok,true)
+  for (const [patch,code] of [
+    [{fields:['text']}, 'chat'],
+    [{fields:['items.summary']}, 'chat'],
+    [{fields:['items.*']}, 'chat'],
+    [{operation:'article'}, 'dependency'],
+    [{operation:'refresh'}, 'dependency'],
+    [{connector:'other'}, 'dependency']
+  ]) {
+    const changed = structuredClone(reader)
+    Object.assign(changed.chat[0],patch)
+    writeFileSync(join(path,'views','reader.json'),JSON.stringify(changed))
+    assert.throws(validate, error => JSON.parse(error.stderr).code === code)
+  }
+  writeFileSync(join(path,'views','reader.json'), JSON.stringify(reader))
+  writeFileSync(join(path,'component.json'),JSON.stringify({...app,minAidesVersion:'0.8.2'}))
+  assert.throws(validate, error => JSON.parse(error.stderr).code === 'version')
+})

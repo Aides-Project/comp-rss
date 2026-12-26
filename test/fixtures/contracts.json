@@ -3,6 +3,57 @@
     "connector": "rss",
     "operation": "find",
     "caller": "agent",
+    "input": {"query":"none"},
+    "output": {"source":"https://origin.test/feed","status":"empty","asOf":"2026-01-01T00:00:00Z","stale":false,"items":[]},
+    "expect": "accept"
+  },
+  {
+    "connector": "rss",
+    "operation": "find",
+    "caller": "agent",
+    "input": {},
+    "output": {"source":"https://origin.test/feed","status":"unavailable","asOf":"","stale":true,"items":[]},
+    "expect": "accept"
+  },
+  {
+    "connector": "rss",
+    "operation": "find",
+    "caller": "agent",
+    "input": {},
+    "output": {"source":"https://origin.test/feed","status":"empty","asOf":"2026-01-01T00:00:00Z","stale":false,"items":[],"text":"Unauthorized excerpt"},
+    "expect": "deny"
+  },
+  {
+    "connector": "rss",
+    "operation": "extract",
+    "caller": "agent",
+    "input": {
+      "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "output": {
+      "source": "https://origin.test/feed",
+      "status": "partial",
+      "asOf": "2026-01-01T00:00:00Z",
+      "stale": false,
+      "items": [
+        {
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "version": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "title": "铁路快讯",
+          "date": "2025-12-31T00:00:00Z",
+          "link": "https://journal.test/news",
+          "detail": "origin.test · 2025-12-31T00:00:00Z"
+        }
+      ],
+      "text": "本周末加开列车。"
+    },
+    "expect": "accept"
+  },
+  {
+    "connector": "rss",
+    "operation": "find",
+    "caller": "agent",
     "input": {"resource":"https://origin.test/feed","query":"news"},
     "output": {
       "source": "https://origin.test/feed",

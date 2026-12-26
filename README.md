@@ -15,7 +15,11 @@ source citation. Aides does not fetch the original article or remote images.
   The count is unknown when the saved feed or reading history is unavailable.
 - Refresh on demand or approve a separate schedule. Opening the reader or
   widget uses a cached snapshot without contacting the publisher.
-- Use the reader and widget in English (default) or Simplified Chinese.
+- Review the feed address, article dates and original links on a temporary
+  Chat card. A title search shows no excerpt. A separately approved read
+  can show an excerpt for the selected version only. Opening a card does
+  not fetch an article, load images or mark it as read.
+- Use the reader, widget and Chat labels in English (default) or Simplified Chinese.
 
 ## Getting started
 
@@ -40,11 +44,18 @@ if available.” The Skill can return up to five titles or one excerpt of up to
 4,096 bytes. Check the source before relying on a summary. Feed content is
 untrusted and the excerpt may be incomplete.
 
+Cards are read-only and limited to the requesting device. Use **Open in
+component** when the reader is connected to the same feed. If an entry has
+changed, select the current version again before requesting an excerpt.
+After expiry or revocation, an old card cannot refresh the feed. A new
+request requires current access. The source panel can show article titles,
+domains and available dates without opening the linked pages.
+
 ## Requirements
 
-Use an Aides client and server at version 0.8.0 or later with the RSS host
-v1 profile and native reader support. Chat summaries need a configured model.
-No feed account is required.
+Use an Aides client and server at version 0.8.3 or later with the RSS host
+v1 profile, native reader and Chat summary support (`chatSummary:1`).
+Chat summaries need a configured model. No feed account is required.
 
 Use a direct public HTTPS feed URL with an ASCII domain and the default port.
 The host checks the address, DNS and destination. Redirects, credentials,
@@ -79,8 +90,9 @@ dataset export for a backup.
 ## Development
 
 Use Node 24.12 or newer and an absolute path to a reviewed checkout of the
-components CLI at the revision pinned in both workflows. Use only an isolated
-debug workspace with synthetic data for local archives.
+components CLI that supports Chat summaries. The release workflow pins
+must be updated together after a compatible revision is published. Use only
+an isolated debug workspace with synthetic data for local archives.
 
 ~~~sh
 export AIDES_COMPONENT_CLI="$PWD/../components/cli/index.mts"
@@ -115,8 +127,8 @@ incompatible older versions read-only.
 
 ### Reader and widget checks
 
-Keep the `ui.*` messages even when the CLI reports them unused. Native
-controls look them up by name. Set `AIDES_DESKTOP` to an isolated debug
+Keep the `field.*` and `ui.*` messages even when the CLI reports them unused.
+Native controls and Chat cards look them up by name. Set `AIDES_DESKTOP` to an isolated debug
 build and preview both languages for each supported state.
 
 ~~~sh
@@ -125,8 +137,8 @@ node "$AIDES_COMPONENT_CLI" preview component widgets/unread.json normal test/fi
 ~~~
 
 For lifecycle checks, set `AIDES_DEBUG_SERVER` to an absolute path to a
-disposable debug build with RSS, sync v1 and source-specific removal. Run
-`node test/isolated.mjs` after the CLI checks. It starts a temporary loopback
+disposable debug build with RSS, sync v1, Chat summaries and source-specific
+removal. Run `node test/isolated.mjs` after the CLI checks. It starts a temporary loopback
 server, pairs two synthetic devices, checks the ZIP, permissions, reviews,
 records, revocation and removal, then deletes the temporary workspace.
 It refuses foreground network reviews and creates a future schedule to
